@@ -37,6 +37,18 @@ TIME     EVENT COMM             PID     PPID    FILENAME/EXIT CODE
 09:25:15 EXIT  playerctl        28145   1788    [1] (6ms)
 ```
 
+If the container reports `failed to find valid kernel BTF`, check that the host exposes
+`/sys/kernel/btf/vmlinux`. If it exists on the host but is missing in the container,
+add `-v /sys/kernel/btf:/sys/kernel/btf:ro` to the Docker command. If it is missing on
+the host too, use a kernel built with BTF support.
+
+If the program instead reports that `sched/sched_process_exec` cannot be found,
+check that tracefs is mounted on the host and visible inside the container. When the
+host uses `/sys/kernel/tracing`, add `-v /sys/kernel/tracing:/sys/kernel/tracing:ro`
+to the Docker command. On hosts using the legacy `/sys/kernel/debug/tracing` mount,
+expose that path instead. The host must provide these tracepoints; a privileged
+container alone does not guarantee that the required files are visible.
+
 ### Use Nix
 
 Using [direnv](https://github.com/direnv/direnv) and nix, you can quickly access a dev shell with a complete development environment.
